@@ -1,0 +1,44 @@
+name: Import upstream Android WCAG Auditor
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out destination repository
+        uses: actions/checkout@v4
+
+      - name: Fetch upstream project
+        run: git clone --depth 1 https://github.com/vivekpanchal/android-wcag-auditor.git /tmp/android-wcag-auditor
+
+      - name: Copy upstream files
+        run: |
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/import-upstream.yml' /tmp/android-wcag-auditor/ ./
+
+      - name: Add maintainer and upstream attribution
+        run: |
+          cat >> README.md <<'ATTRIBUTION'
+
+          ## Repository maintainer and attribution
+
+          This repository is maintained by [Deepak Jain](https://github.com/deepakjainlnct).
+
+          The project is based on the original Android WCAG Auditor created by [Vivek Panchal](https://github.com/vivekpanchal). The upstream source repository is https://github.com/vivekpanchal/android-wcag-auditor. Original copyright, license, and attribution notices are retained.
+          ATTRIBUTION
+
+      - name: Commit and push imported files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m 'Import Android WCAG Auditor with upstream attribution'
+            git push origin HEAD:main
+          fi
