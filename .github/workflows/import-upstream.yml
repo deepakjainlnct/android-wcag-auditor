@@ -20,7 +20,7 @@ jobs:
 
       - name: Copy upstream files
         run: |
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/import-upstream.yml' /tmp/android-wcag-auditor/ ./
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/import-upstream.yml' --exclude='.github/workflows/ci.yml' /tmp/android-wcag-auditor/ ./
 
       - name: Add maintainer and upstream attribution
         run: |
